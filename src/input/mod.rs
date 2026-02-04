@@ -3769,17 +3769,36 @@ impl State {
             return;
         }
 
-        if event.fingers() == 3 {
-            self.niri.gesture_swipe_3f_cumulative = Some((0., 0.));
+        let swipes = self.niri.config.borrow().gestures.touchpad_swipes;
+        let fingers = event.fingers();
 
-            // We handled this event.
-            return;
-        } else if event.fingers() == 4 {
-            self.niri.layout.overview_gesture_begin();
-            self.niri.queue_redraw_all();
+        // Determine which finger count triggers which action based on swap_fingers config.
+        let workspace_fingers = if swipes.swap_fingers { 4 } else { 3 };
+        let overview_fingers = if swipes.swap_fingers { 3 } else { 4 };
 
-            // We handled this event.
-            return;
+        if fingers == workspace_fingers {
+            let enabled = if swipes.swap_fingers {
+                swipes.four_finger
+            } else {
+                swipes.three_finger
+            };
+            if enabled {
+                self.niri.workspace_swipe_cumulative = Some((0., 0.));
+                // We handled this event.
+                return;
+            }
+        } else if fingers == overview_fingers {
+            let enabled = if swipes.swap_fingers {
+                swipes.three_finger
+            } else {
+                swipes.four_finger
+            };
+            if enabled {
+                self.niri.layout.overview_gesture_begin();
+                self.niri.queue_redraw_all();
+                // We handled this event.
+                return;
+            }
         }
 
         let serial = SERIAL_COUNTER.next_serial();
@@ -3827,14 +3846,14 @@ impl State {
 
         let is_overview_open = self.niri.layout.is_overview_open();
 
-        if let Some((cx, cy)) = &mut self.niri.gesture_swipe_3f_cumulative {
+        if let Some((cx, cy)) = &mut self.niri.workspace_swipe_cumulative {
             *cx += delta_x;
             *cy += delta_y;
 
             // Check if the gesture moved far enough to decide. Threshold copied from GNOME Shell.
             let (cx, cy) = (*cx, *cy);
             if cx * cx + cy * cy >= 16. * 16. {
-                self.niri.gesture_swipe_3f_cumulative = None;
+                self.niri.workspace_swipe_cumulative = None;
 
                 if let Some(output) = self.niri.output_under_cursor() {
                     if cx.abs() > cy.abs() {
@@ -3921,7 +3940,7 @@ impl State {
     }
 
     fn on_gesture_swipe_end<I: InputBackend>(&mut self, event: I::GestureSwipeEndEvent) {
-        self.niri.gesture_swipe_3f_cumulative = None;
+        self.niri.workspace_swipe_cumulative = None;
 
         let mut handled = false;
         let res = self.niri.layout.workspace_switch_gesture_end(Some(true));

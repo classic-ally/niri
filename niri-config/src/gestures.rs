@@ -6,6 +6,7 @@ pub struct Gestures {
     pub dnd_edge_view_scroll: DndEdgeViewScroll,
     pub dnd_edge_workspace_switch: DndEdgeWorkspaceSwitch,
     pub hot_corners: HotCorners,
+    pub touchpad_swipes: TouchpadSwipes,
 }
 
 #[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
@@ -16,6 +17,8 @@ pub struct GesturesPart {
     pub dnd_edge_workspace_switch: Option<DndEdgeWorkspaceSwitchPart>,
     #[knuffel(child)]
     pub hot_corners: Option<HotCorners>,
+    #[knuffel(child)]
+    pub touchpad_swipes: Option<TouchpadSwipesPart>,
 }
 
 impl MergeWith<GesturesPart> for Gestures {
@@ -24,6 +27,7 @@ impl MergeWith<GesturesPart> for Gestures {
             (self, part),
             dnd_edge_view_scroll,
             dnd_edge_workspace_switch,
+            touchpad_swipes,
         );
         merge_clone!((self, part), hot_corners);
     }
@@ -109,4 +113,49 @@ pub struct HotCorners {
     pub bottom_left: bool,
     #[knuffel(child)]
     pub bottom_right: bool,
+}
+
+/// Configuration for touchpad multi-finger swipe gestures.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TouchpadSwipes {
+    /// Enable three-finger swipe gestures.
+    pub three_finger: bool,
+    /// Enable four-finger swipe gestures.
+    pub four_finger: bool,
+    /// Swap three-finger and four-finger gesture actions.
+    ///
+    /// When false (default):
+    /// - Three-finger swipes switch workspaces (vertical) and scroll view (horizontal)
+    /// - Four-finger swipes toggle the overview
+    ///
+    /// When true:
+    /// - Three-finger swipes toggle the overview
+    /// - Four-finger swipes switch workspaces (vertical) and scroll view (horizontal)
+    pub swap_fingers: bool,
+}
+
+impl Default for TouchpadSwipes {
+    fn default() -> Self {
+        Self {
+            three_finger: true,
+            four_finger: true,
+            swap_fingers: false,
+        }
+    }
+}
+
+#[derive(knuffel::Decode, Debug, Default, Clone, Copy, PartialEq)]
+pub struct TouchpadSwipesPart {
+    #[knuffel(child, unwrap(argument))]
+    pub three_finger: Option<bool>,
+    #[knuffel(child, unwrap(argument))]
+    pub four_finger: Option<bool>,
+    #[knuffel(child, unwrap(argument))]
+    pub swap_fingers: Option<bool>,
+}
+
+impl MergeWith<TouchpadSwipesPart> for TouchpadSwipes {
+    fn merge_with(&mut self, part: &TouchpadSwipesPart) {
+        merge_clone!((self, part), three_finger, four_finger, swap_fingers);
+    }
 }

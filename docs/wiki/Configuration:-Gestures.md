@@ -21,6 +21,12 @@ gestures {
         max-speed 1500
     }
 
+    touchpad-swipes {
+        three-finger true
+        four-finger true
+        swap-fingers false
+    }
+
     hot-corners {
         // off
         top-left
@@ -77,6 +83,31 @@ gestures {
     dnd-edge-workspace-switch {
         trigger-height 100
         max-speed 3000
+    }
+}
+```
+
+### `touchpad-swipes`
+
+Configure touchpad multi-finger swipe gestures.
+
+By default:
+- Three-finger swipes switch workspaces (vertical) and scroll through columns (horizontal)
+- Four-finger swipes toggle the overview
+
+You can disable either gesture, or swap them so three-finger toggles the overview and four-finger switches workspaces.
+
+```kdl
+gestures {
+    touchpad-swipes {
+        // Disable three-finger swipe gestures.
+        // three-finger false
+
+        // Disable four-finger swipe gestures.
+        // four-finger false
+
+        // Swap three-finger and four-finger gesture actions.
+        // swap-fingers true
     }
 }
 ```
